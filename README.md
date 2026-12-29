@@ -11,6 +11,10 @@
 
 [Pipeline](#pipeline-overview) · [How It Works](#how-it-works) · [Quick Start](#quick-start) · [Structure](#project-structure) · [Roadmap](#roadmap)
 
+<br>
+
+<img src="docs/banner.jpg" width="840" alt="Image Correction — Adaptive Document Scanner Pipeline">
+
 </div>
 
 ---
