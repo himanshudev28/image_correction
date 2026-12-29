@@ -1,24 +1,32 @@
-# Image Correction — Document Scanner Webapp
+<div align="center">
 
-An **Adobe Scan–class** document-cleanup web app. Upload a **photo or PDF** of a
-document (built for healthcare consent forms) and the server **automatically**
-detects the page, crops to its edges, corrects perspective/angle, flattens shadows
-and lighting (preserving ink & stamp color), denoises, sharpens, and returns a
-clean PDF — **entirely self-hosted, GPU-free, no data leaves the box.**
+# 📄 Image Correction — Document Scanner
 
-- **Auto, on upload** — crop → straighten → color-correct → clean → export. No manual steps in the common case.
-- **Photos *and* PDFs** — images run the camera pipeline; born-digital PDF pages pass through verbatim (no rasterize/re-encode).
-- **Robust corners** — an ML corner detector (DocAligner, ONNX/CPU) is primary, with a classical OpenCV fallback.
-- **Commercially clean & private** — every component is MIT/BSD/Apache (or LGPL); no AGPL/research-only code; nothing is sent to third parties.
-- **Manual override** — drag the four corners, rotate, or switch color/grayscale/B&W when needed.
+**Adaptive, privacy-first server-side document scanner webapp with ML corner detection, de-moiré, illumination flattening, and PDF export.**
 
-> Built from the included *Server-Side Document Scanner Pipeline* research report
-> and `consent-scanner-webapp-prd.md`. This is the **M1 MVP**: file upload, the
-> processing pipeline, multi-page color PDF export, and an auto-first review UI.
+[![Python](https://img.shields.io/badge/Backend-Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![React](https://img.shields.io/badge/Frontend-Vite_%2B_React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![OpenCV](https://img.shields.io/badge/Vision-OpenCV_%2B_DocAligner-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
+[![Privacy](https://img.shields.io/badge/Privacy-No_Third--Party_Uploads-2EA44F?style=for-the-badge)](#privacy-scope--honest-limitations)
+
+[Pipeline](#pipeline-overview) · [How It Works](#how-it-works) · [Quick Start](#quick-start) · [Structure](#project-structure) · [Roadmap](#roadmap)
+
+</div>
 
 ---
 
-## How it works
+## Pipeline Overview
+
+```mermaid
+flowchart LR
+    IN["Image / PDF Upload"] --> S1["1. Ingest & Strip Metadata"]
+    S1 --> S2["2. Quality Gate"]
+    S2 --> S3["3. Boundary (DocAligner + Fallback)"]
+    S3 --> S4["4. 4-Point Perspective Warp"]
+    S4 --> S5["5. Illumination Flatten & Export PDF"]
+```
+
+## How It Works
 
 The moment a page arrives, the server runs the full pipeline:
 
@@ -78,7 +86,7 @@ pages it runs.
 
 ---
 
-## Quick start
+## Quick Start
 
 Two terminals. The Vite dev server proxies `/api` → FastAPI, so it works on first run.
 
@@ -110,7 +118,8 @@ Open **http://localhost:5173**, drop a photo or PDF, review, and **Export PDF**.
 
 ---
 
-## Project structure
+<details id="project-structure">
+<summary><b>Project structure</b></summary>
 
 ```
 backend/
@@ -132,8 +141,12 @@ sample_data/           local test images (gitignored)
 
 ---
 
-## Tech stack & licensing
+</details>
 
+<details>
+<summary><b>Tech stack, licensing & testing</b></summary>
+
+### Tech Stack & Licensing
 Every library that touches an image is permissive or weak-copyleft.
 
 | Area | Library | License |
@@ -156,8 +169,7 @@ HED/BSDS500 weights (non-commercial training data).
 
 ---
 
-## Testing
-
+### Testing
 ```bash
 cd backend && source .venv/bin/activate
 pytest                          # per-stage + end-to-end + real-photo regression
@@ -172,16 +184,29 @@ Latency: ~120 ms/page classical, ~140–580 ms/page with ML corners — well und
 
 ---
 
-## Privacy, scope & honest limitations
+</details>
 
+<details id="privacy-scope--honest-limitations">
+<summary><b>Privacy, scope, honest limitations & roadmap</b></summary>
+
+### Privacy, Scope & Honest Limitations
 - **Privacy:** all processing is server-side; no third-party APIs/CDNs in the image path; metadata is stripped from every image and the output PDF.
 - **PDF tradeoff:** processed pages are re-encoded — **JPEG** (small, lossy, default) or **PNG** (lossless, larger). "Lossless *and* small *and* processed" isn't achievable and isn't promised.
 - **Limitations:** a photo *of a screen* keeps faint moiré (inherent); a borderless/edge-bleeding document may need the Adjust tool. These are input limits, not bugs.
 - **PoC scope:** PHI controls (metadata stripping, no egress, upload hardening) are on from day one. Encryption-at-rest, a real audit-log service, retention jobs, auth/SSO, and the DocumentAI V4 integration are **stubbed** pending real interfaces.
 
-## Roadmap
-
+### Roadmap
 - **M1 (this repo):** upload, full pipeline, ML+classical corners, color/gray/B&W, multi-page PDF, born-digital passthrough, manual adjust. ✅
 - **M2:** in-browser camera capture, page reorder UI, operator review queue.
 - **M3:** OCR text layer (OCRmyPDF), horizontal scale-out.
 - **M4:** geometric dewarping for curled pages (commercially-clean models only).
+
+</details>
+
+---
+
+<div align="center">
+
+Built by **[Himanshu Singh](https://github.com/himanshudev28)**
+
+</div>
